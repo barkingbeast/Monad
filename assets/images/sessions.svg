@@ -1,0 +1,14 @@
+<svg width="900" height="520" viewBox="0 0 900 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="t d">
+  <title id="t">Sessions Illustration</title>
+  <desc id="d">Calendar and joined sessions.</desc>
+  <rect width="900" height="520" fill="oldlace"/>
+  <rect x="100" y="80" width="700" height="360" rx="22" fill="white" stroke="lightgray"/>
+  <rect x="140" y="120" width="620" height="50" rx="10" fill="aliceblue"/>
+  <rect x="140" y="190" width="620" height="50" rx="10" fill="honeydew"/>
+  <rect x="140" y="260" width="620" height="50" rx="10" fill="lavenderblush"/>
+  <rect x="140" y="330" width="620" height="50" rx="10" fill="mintcream"/>
+  <circle cx="180" cy="145" r="10" fill="steelblue"/>
+  <circle cx="180" cy="215" r="10" fill="seagreen"/>
+  <circle cx="180" cy="285" r="10" fill="indianred"/>
+  <circle cx="180" cy="355" r="10" fill="darkorange"/>
+</svg>

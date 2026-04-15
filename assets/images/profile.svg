@@ -1,0 +1,13 @@
+<svg width="900" height="520" viewBox="0 0 900 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="t d">
+  <title id="t">Profile Illustration</title>
+  <desc id="d">Student profile card and details.</desc>
+  <rect width="900" height="520" fill="snow"/>
+  <rect x="120" y="90" width="300" height="340" rx="20" fill="white" stroke="lightgray"/>
+  <circle cx="270" cy="180" r="64" fill="lightsteelblue"/>
+  <rect x="180" y="270" width="180" height="16" rx="8" fill="lightgray"/>
+  <rect x="180" y="300" width="150" height="12" rx="6" fill="gainsboro"/>
+  <rect x="470" y="90" width="310" height="340" rx="20" fill="aliceblue" stroke="lightgray"/>
+  <rect x="510" y="140" width="230" height="56" rx="10" fill="white" stroke="lightgray"/>
+  <rect x="510" y="220" width="230" height="56" rx="10" fill="white" stroke="lightgray"/>
+  <rect x="510" y="300" width="230" height="56" rx="10" fill="white" stroke="lightgray"/>
+</svg>

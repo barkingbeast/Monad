@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkillSwap | Dashboard</title>
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-row">
+      <h1 class="brand"><a href="index.html">SkillSwap</a></h1>
+      <nav aria-label="Main navigation">
+        <ul class="nav-list">
+          <li><a class="active" href="index.html">Home</a></li>
+          <li><a href="marketplace.html">Marketplace</a></li>
+          <li><a href="post.html">Post Skill</a></li>
+          <li><a href="sessions.html">Sessions</a></li>
+          <li><a href="social.html">Social</a></li>
+          <li class="bell-wrap">
+            <button class="bell-btn" id="bellBtn" type="button">&#128276;<span class="bell-badge" id="bellBadge"></span></button>
+            <div class="bell-dropdown" id="bellDropdown">
+              <div class="bell-tabs">
+                <button class="bell-tab active" data-tab="notifs">Notifications</button>
+                <button class="bell-tab" data-tab="msgs">Messages</button>
+              </div>
+              <div class="bell-list" id="bellContent"></div>
+            </div>
+          </li>
+          <li><a href="profile.html">Profile</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container page-grid">
+    <section class="notice-wrap" aria-label="Announcements">
+      <article class="notice-label">Live Announcements</article>
+      <div class="notice-track">
+        <p class="notice-text">
+          New: JavaScript Loops Crash Course starts this Friday |
+          UI Design Critique session moved to 3:00 PM |
+          DSA group practice registration closes tomorrow |
+          Team review meeting scheduled for Monday 11:00 AM
+        </p>
+      </div>
+    </section>
+
+    <section class="alert-grid">
+      <article class="card notice-card" data-section="notifications">
+        <h3>Latest Activity</h3>
+        <ul class="clean-list" id="homeActivityList">
+          <li>Loading latest activity...</li>
+        </ul>
+      </article>
+
+      <aside class="card notice-card" data-section="deadline-alerts">
+        <h3>Important Alerts</h3>
+        <ul class="clean-list">
+          <li>Friday: final UI freeze deadline</li>
+          <li>Saturday: responsive testing submission</li>
+          <li>Monday: viva demo preparation slot</li>
+        </ul>
+      </aside>
+    </section>
+
+    <section class="card hero" data-section="welcome">
+      <article>
+        <h2>Welcome to SkillSwap</h2>
+        <p>Offer skills, request help, and collaborate through student-led learning sessions.</p>
+        <a class="button" href="marketplace.html">Explore Skills</a>
+      </article>
+      <aside>
+        <img src="assets/images/dashboard.svg" alt="Students learning together" />
+      </aside>
+    </section>
+
+    <section class="stats-grid">
+      <article class="card stat-card" data-card="offers">
+        <h3>Skills Offered</h3>
+        <p class="stat-value" id="statOffers">0</p>
+      </article>
+      <article class="card stat-card" data-card="requests">
+        <h3>Help Requests</h3>
+        <p class="stat-value" id="statRequests">0</p>
+      </article>
+      <article class="card stat-card" data-card="sessions">
+        <h3>Sessions Joined</h3>
+        <p class="stat-value" id="statSessions">0</p>
+      </article>
+    </section>
+
+    <section class="bento-grid">
+      <article class="card">
+        <h3>Popular Topics</h3>
+        <ul class="clean-list">
+          <li>Web Development Basics</li>
+          <li>Data Structures</li>
+          <li>UI Design Principles</li>
+          <li>Presentation Skills</li>
+        </ul>
+      </article>
+      <aside class="card">
+        <h3>How SkillSwap Works</h3>
+        <ol class="clean-list">
+          <li>Post your skill or request</li>
+          <li>Connect with learners or mentors</li>
+          <li>Join sessions and track progress</li>
+        </ol>
+      </aside>
+    </section>
+
+    <section class="home-extended-grid">
+      <article class="card" data-section="quick-post-form">
+        <h3>Quick Skill Interest Form</h3>
+        <form class="form-grid" id="quickInterestForm" data-form="quick-interest">
+          <label for="quickName">Name</label>
+          <input id="quickName" name="quickName" type="text" required placeholder="Enter your name" />
+          <label for="quickEmail">Email</label>
+          <input id="quickEmail" name="quickEmail" type="email" required placeholder="Enter your email" />
+          <label for="quickTopic">Interested Topic</label>
+          <input id="quickTopic" name="quickTopic" type="text" placeholder="Example: JavaScript loops" />
+          <button class="button" type="submit">Save Interest</button>
+        </form>
+      </article>
+      <aside class="card" data-section="announcements">
+        <h3>Weekly Announcements</h3>
+        <table>
+          <thead>
+            <tr><th>Day</th><th>Update</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Monday</td><td>Frontend review with all members</td></tr>
+            <tr><td>Wednesday</td><td>Marketplace UI polish checkpoint</td></tr>
+            <tr><td>Friday</td><td>Final responsive testing round</td></tr>
+          </tbody>
+        </table>
+      </aside>
+    </section>
+
+    <section class="home-bottom-grid">
+      <article class="card" data-section="learning-roadmap">
+        <h3>Learning Roadmap</h3>
+        <ol class="clean-list">
+          <li>Build semantic layout for each page</li>
+          <li>Design card-based responsive structure</li>
+          <li>Create clear forms with proper input types</li>
+          <li>Use tables for profile and session records</li>
+          <li>Refine spacing, consistency, and visual hierarchy</li>
+        </ol>
+      </article>
+      <article class="card" data-section="faq">
+        <h3>Quick FAQ</h3>
+        <ul class="clean-list">
+          <li>Who can post skills? Any registered student.</li>
+          <li>Can one student post both offer and request? Yes.</li>
+          <li>Where can I check joined sessions? Sessions page.</li>
+          <li>Where is activity data shown? Profile table section.</li>
+        </ul>
+      </article>
+    </section>
+
+    <section class="market-grid" data-section="community-highlights">
+      <article class="card">
+        <h3>Top Mentors This Week</h3>
+        <table>
+          <thead>
+            <tr><th>Mentor</th><th>Topic</th><th>Sessions</th></tr>
+          </thead>
+          <tbody id="topMentorsBody">
+            <tr><td colspan="3">Loading mentors...</td></tr>
+          </tbody>
+        </table>
+      </article>
+      <article class="card">
+        <h3>Community Feed</h3>
+        <ul class="clean-list" id="communityFeedList">
+          <li>Loading community feed...</li>
+        </ul>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>SkillSwap | Student Collaboration Platform</p>
+    </div>
+  </footer>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

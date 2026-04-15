@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkillSwap | Login</title>
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+  <main class="auth-main">
+    <section class="auth-card" data-page="login">
+      <article>
+        <h1>SkillSwap</h1>
+        <p>Student Collaboration and Micro-Learning Platform</p>
+      </article>
+
+      <img class="auth-illustration" src="assets/images/login.svg" alt="SkillSwap login illustration" />
+
+      <form class="form-grid" id="loginForm" data-form="login">
+        <label for="loginEmail">College Email</label>
+        <input id="loginEmail" name="loginEmail" type="email" required placeholder="Enter college email" />
+
+        <label for="loginPassword">Password</label>
+        <input id="loginPassword" name="loginPassword" type="password" required placeholder="Enter password" />
+
+        <button class="button" type="submit">Login</button>
+        <p id="loginMessage" class="status-line"></p>
+        <p class="auth-switch">New here? <a href="register.html">Create account</a></p>
+      </form>
+    </section>
+  </main>
+  <section class="modal-backdrop" id="verifyModal">
+    <article class="modal-card">
+      <h3>Verify Your Email</h3>
+      <p class="verify-note">A 6-digit verification code has been sent to your email. Enter it below to continue.</p>
+      <form class="form-grid" id="verifyForm">
+        <label for="verifyCode">Verification Code</label>
+        <input id="verifyCode" name="verifyCode" type="text" required placeholder="Enter 6-digit code" maxlength="6" pattern="\d{6}" autocomplete="one-time-code" />
+        <button class="button" type="submit">Verify Email</button>
+        <p id="verifyMessage" class="status-line"></p>
+      </form>
+      <p id="verifyHint" class="verify-demo-hint"></p>
+    </article>
+  </section>
+
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

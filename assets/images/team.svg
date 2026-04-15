@@ -1,0 +1,13 @@
+<svg width="640" height="420" viewBox="0 0 640 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc">
+  <title id="title">Team Collaboration</title>
+  <desc id="desc">Illustration of students discussing project work.</desc>
+  <rect x="0" y="0" width="640" height="420" fill="#E6EBFF"/>
+  <rect x="68" y="290" width="500" height="14" rx="7" fill="#C9D2FF"/>
+  <circle cx="160" cy="180" r="44" fill="#6D7EEA"/>
+  <rect x="120" y="226" width="80" height="72" rx="18" fill="#4F46E5"/>
+  <circle cx="320" cy="148" r="48" fill="#8A97F0"/>
+  <rect x="272" y="198" width="96" height="100" rx="18" fill="#5B65E8"/>
+  <circle cx="484" cy="182" r="42" fill="#7B88ED"/>
+  <rect x="446" y="228" width="76" height="70" rx="18" fill="#4C54D9"/>
+  <rect x="252" y="254" width="150" height="16" rx="8" fill="#CCD4FF"/>
+</svg>

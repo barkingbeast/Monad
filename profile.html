@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkillSwap | Profile</title>
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-row">
+      <h1 class="brand"><a href="index.html">SkillSwap</a></h1>
+      <nav aria-label="Main navigation">
+        <ul class="nav-list">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="marketplace.html">Marketplace</a></li>
+          <li><a href="post.html">Post Skill</a></li>
+          <li><a href="sessions.html">Sessions</a></li>
+          <li><a href="social.html">Social</a></li>
+          <li class="bell-wrap">
+            <button class="bell-btn" id="bellBtn" type="button">&#128276;<span class="bell-badge" id="bellBadge"></span></button>
+            <div class="bell-dropdown" id="bellDropdown">
+              <div class="bell-tabs">
+                <button class="bell-tab active" data-tab="notifs">Notifications</button>
+                <button class="bell-tab" data-tab="msgs">Messages</button>
+              </div>
+              <div class="bell-list" id="bellContent"></div>
+            </div>
+          </li>
+          <li><a class="active" href="profile.html">Profile</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container page-grid">
+    <section class="split-grid">
+      <article class="card" data-section="profile-info">
+        <h2>Student Profile</h2>
+        <ul class="clean-list" id="profileSummaryList">
+          <li>Name: Not set</li>
+          <li>Email: Not set</li>
+          <li>Semester: 4th</li>
+          <li>Primary Skill: Not set</li>
+        </ul>
+      </article>
+      <aside class="card" data-section="profile-image">
+        <h3>Learning Progress</h3>
+        <img src="assets/images/profile.svg" alt="Student progress visual" />
+      </aside>
+    </section>
+
+    <section class="card" data-section="profile-table">
+      <h3>My Activity Data</h3>
+      <table>
+        <thead>
+          <tr><th>Skill</th><th>Type</th><th>Status</th></tr>
+        </thead>
+        <tbody id="profileActivityBody"></tbody>
+      </table>
+    </section>
+
+    <section class="card" data-section="profile-preferences-edit">
+      <h3>Edit Profile Details</h3>
+      <form class="form-grid" id="profileDetailsForm">
+        <label for="profileName">Name</label>
+        <input id="profileName" name="profileName" type="text" required placeholder="Enter your name" />
+
+        <label for="profileInstitute">College / School</label>
+        <input id="profileInstitute" name="profileInstitute" type="text" required placeholder="Enter institute name" />
+
+        <label for="profileYear">Year</label>
+        <select id="profileYear" name="profileYear" required>
+          <option value="">Select year</option>
+          <option>1st Year</option>
+          <option>2nd Year</option>
+          <option>3rd Year</option>
+          <option>4th Year</option>
+        </select>
+
+        <p class="small-label">Favorite Topics</p>
+        <div class="inline-options">
+          <label><input type="checkbox" name="profileFavTopics" value="HTML" /> HTML</label>
+          <label><input type="checkbox" name="profileFavTopics" value="CSS" /> CSS</label>
+          <label><input type="checkbox" name="profileFavTopics" value="JavaScript" /> JavaScript</label>
+          <label><input type="checkbox" name="profileFavTopics" value="DSA" /> DSA</label>
+          <label><input type="checkbox" name="profileFavTopics" value="UI Design" /> UI Design</label>
+        </div>
+
+        <button class="button" type="submit">Save Profile Details</button>
+        <button class="button ghost-btn" id="logoutBtn" type="button">Logout</button>
+        <p id="profileSaveMessage" class="status-line"></p>
+      </form>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>SkillSwap | Profile</p>
+    </div>
+  </footer>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

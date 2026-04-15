@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkillSwap | Post Skill or Request</title>
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-row">
+      <h1 class="brand"><a href="index.html">SkillSwap</a></h1>
+      <nav aria-label="Main navigation">
+        <ul class="nav-list">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="marketplace.html">Marketplace</a></li>
+          <li><a class="active" href="post.html">Post Skill</a></li>
+          <li><a href="sessions.html">Sessions</a></li>
+          <li><a href="social.html">Social</a></li>
+          <li class="bell-wrap">
+            <button class="bell-btn" id="bellBtn" type="button">&#128276;<span class="bell-badge" id="bellBadge"></span></button>
+            <div class="bell-dropdown" id="bellDropdown">
+              <div class="bell-tabs">
+                <button class="bell-tab active" data-tab="notifs">Notifications</button>
+                <button class="bell-tab" data-tab="msgs">Messages</button>
+              </div>
+              <div class="bell-list" id="bellContent"></div>
+            </div>
+          </li>
+          <li><a href="profile.html">Profile</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container page-grid">
+    <section class="card" data-section="post-form">
+      <h2>Post Skill / Request</h2>
+      <form class="form-grid" id="postForm" data-form="post-skill-request">
+        <fieldset>
+          <legend>Basic Information</legend>
+          <label for="fullName">Full Name</label>
+          <input id="fullName" name="fullName" type="text" required placeholder="Enter your full name" />
+
+          <label for="emailAddress">Email</label>
+          <input id="emailAddress" name="emailAddress" type="email" required placeholder="Enter your email" />
+
+          <label for="skillTitle">Skill / Request Title</label>
+          <input id="skillTitle" name="skillTitle" type="text" required placeholder="Example: Need JavaScript basics help" />
+        </fieldset>
+
+        <fieldset>
+          <legend>Skill Details</legend>
+          <p class="small-label">Post Type</p>
+          <div class="inline-options">
+            <label><input type="radio" name="postType" value="Offer" required /> Offer Skill</label>
+            <label><input type="radio" name="postType" value="Request" required /> Request Skill</label>
+          </div>
+
+          <p class="small-label">Preferred Topics</p>
+          <div class="inline-options">
+            <label><input type="checkbox" name="topics" value="HTML" /> HTML</label>
+            <label><input type="checkbox" name="topics" value="CSS" /> CSS</label>
+            <label><input type="checkbox" name="topics" value="JavaScript" /> JavaScript</label>
+            <label><input type="checkbox" name="topics" value="DSA" /> DSA</label>
+            <label><input type="checkbox" name="topics" value="UI Design" /> UI Design</label>
+          </div>
+
+          <label for="modeSelect">Mode</label>
+          <select id="modeSelect" name="modeSelect" required>
+            <option value="">Select mode</option>
+            <option>Online</option>
+            <option>Offline</option>
+            <option>Hybrid</option>
+          </select>
+        </fieldset>
+
+        <fieldset id="deliveryFieldset" style="display:none">
+          <legend>Delivery Method</legend>
+
+          <p class="small-label">How will you deliver this skill?</p>
+          <div class="inline-options">
+            <label><input type="radio" name="deliveryType" value="pdf" /> Upload PDF / Document</label>
+            <label><input type="radio" name="deliveryType" value="session" /> Create a Session</label>
+          </div>
+
+          <div id="pdfUploadWrap" style="display:none">
+            <label for="resourceFile">Upload PDF / Document</label>
+            <input id="resourceFile" name="resourceFile" type="file" accept=".pdf,.doc,.docx,application/pdf" />
+          </div>
+
+          <div id="sessionTypeWrap" style="display:none">
+            <p class="small-label">Session Type</p>
+            <div class="inline-options">
+              <label><input type="radio" name="sessionType" value="video" /> Upload Video</label>
+              <label><input type="radio" name="sessionType" value="meet" /> Google Meet Link</label>
+            </div>
+
+            <div id="videoUploadWrap" style="display:none">
+              <label for="videoFile">Upload Video</label>
+              <input id="videoFile" name="videoFile" type="file" accept="video/*" />
+            </div>
+
+            <div id="meetWrap" style="display:none">
+              <label for="meetLink">Google Meet Link <span class="required">*</span></label>
+              <input id="meetLink" name="meetLink" type="url" placeholder="https://meet.google.com/..." required />
+              <label for="meetDate">Date <span class="required">*</span></label>
+              <input id="meetDate" name="meetDate" type="date" required />
+              <label for="meetTime">Time <span class="required">*</span></label>
+              <input id="meetTime" name="meetTime" type="time" required />
+            </div>
+          </div>
+        </fieldset>
+
+        <button class="button" type="submit">Submit Post</button>
+      </form>
+      <p id="postMessage" class="status-line"></p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>SkillSwap | Post Skill or Request</p>
+    </div>
+  </footer>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

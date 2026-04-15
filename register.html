@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkillSwap | Register</title>
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+  <main class="auth-main">
+    <section class="auth-card" data-page="register">
+      <article>
+        <h1>Create SkillSwap Account</h1>
+        <p>Register once and set your learning preferences.</p>
+      </article>
+
+      <form class="form-grid" id="registerForm" data-form="register">
+        <label for="registerEmail">College Email</label>
+        <input id="registerEmail" name="registerEmail" type="email" required placeholder="Enter college email" />
+
+        <label for="registerPassword">Password</label>
+        <input id="registerPassword" name="registerPassword" type="password" required placeholder="Create password" />
+
+        <button class="button" type="submit">Register</button>
+        <p id="registerMessage" class="status-line"></p>
+        <p class="auth-switch">Already have account? <a href="login.html">Login</a></p>
+      </form>
+    </section>
+  </main>
+
+  <section class="modal-backdrop" id="verifyModal">
+    <article class="modal-card">
+      <h3>Verify Your Email</h3>
+      <p class="verify-note">A 6-digit verification code has been sent to your email. Enter it below to continue.</p>
+      <form class="form-grid" id="verifyForm">
+        <label for="verifyCode">Verification Code</label>
+        <input id="verifyCode" name="verifyCode" type="text" required placeholder="Enter 6-digit code" maxlength="6" pattern="\d{6}" autocomplete="one-time-code" />
+        <button class="button" type="submit">Verify Email</button>
+        <p id="verifyMessage" class="status-line"></p>
+      </form>
+      <p id="verifyHint" class="verify-demo-hint"></p>
+    </article>
+  </section>
+
+  <section class="modal-backdrop" id="onboardingModal">
+    <article class="modal-card">
+      <h3>Set Your Preferences</h3>
+      <form class="form-grid" id="onboardingForm">
+        <label for="prefName">Name</label>
+        <input id="prefName" name="prefName" type="text" required placeholder="Enter your name" />
+
+        <label for="prefInstitute">College / School</label>
+        <input id="prefInstitute" name="prefInstitute" type="text" required placeholder="Enter institute name" />
+
+        <label for="prefYear">Year</label>
+        <select id="prefYear" name="prefYear" required>
+          <option value="">Select year</option>
+          <option>1st Year</option>
+          <option>2nd Year</option>
+          <option>3rd Year</option>
+          <option>4th Year</option>
+        </select>
+
+        <p class="small-label">Favorite Topics</p>
+        <div class="inline-options">
+          <label><input type="checkbox" name="favTopics" value="HTML" /> HTML</label>
+          <label><input type="checkbox" name="favTopics" value="CSS" /> CSS</label>
+          <label><input type="checkbox" name="favTopics" value="JavaScript" /> JavaScript</label>
+          <label><input type="checkbox" name="favTopics" value="DSA" /> DSA</label>
+          <label><input type="checkbox" name="favTopics" value="UI Design" /> UI Design</label>
+        </div>
+
+        <button class="button" type="submit">Save Preferences</button>
+        <p id="onboardingMessage" class="status-line"></p>
+      </form>
+    </article>
+  </section>
+
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

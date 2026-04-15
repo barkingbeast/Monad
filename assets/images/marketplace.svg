@@ -1,0 +1,15 @@
+<svg width="900" height="520" viewBox="0 0 900 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="t d">
+  <title id="t">Marketplace Illustration</title>
+  <desc id="d">Skill cards arranged in grid.</desc>
+  <rect width="900" height="520" fill="mintcream"/>
+  <rect x="80" y="70" width="740" height="380" rx="22" fill="white" stroke="lightgray"/>
+  <rect x="120" y="120" width="210" height="130" rx="14" fill="lavenderblush" stroke="lightgray"/>
+  <rect x="350" y="120" width="210" height="130" rx="14" fill="honeydew" stroke="lightgray"/>
+  <rect x="580" y="120" width="210" height="130" rx="14" fill="aliceblue" stroke="lightgray"/>
+  <rect x="120" y="270" width="210" height="130" rx="14" fill="cornsilk" stroke="lightgray"/>
+  <rect x="350" y="270" width="210" height="130" rx="14" fill="lavender" stroke="lightgray"/>
+  <rect x="580" y="270" width="210" height="130" rx="14" fill="azure" stroke="lightgray"/>
+  <rect x="145" y="150" width="130" height="10" rx="5" fill="silver"/>
+  <rect x="375" y="150" width="130" height="10" rx="5" fill="silver"/>
+  <rect x="605" y="150" width="130" height="10" rx="5" fill="silver"/>
+</svg>
