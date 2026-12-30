@@ -1,9 +1,0 @@
-<svg width="700" height="420" viewBox="0 0 700 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="t d">
-  <title id="t">Login Illustration</title>
-  <desc id="d">Secure login visual with abstract elements.</desc>
-  <rect width="700" height="420" fill="aliceblue"/>
-  <rect x="120" y="60" width="460" height="300" rx="24" fill="white" stroke="lightgray"/>
-  <circle cx="350" cy="150" r="58" fill="lightblue"/>
-  <rect x="250" y="240" width="200" height="18" rx="9" fill="lightgray"/>
-  <rect x="230" y="275" width="240" height="14" rx="7" fill="gainsboro"/>
-</svg>

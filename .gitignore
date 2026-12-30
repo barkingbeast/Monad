@@ -1,22 +1,29 @@
-# Dependencies
-node_modules/
-
-# Environment and secrets
-.env
-.env.*
-!.env.example
-
-# Runtime uploads and logs
-uploads/*
-!uploads/.gitkeep
+# Logs
+logs
 *.log
 npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
 
-# OS/editor files
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
 .DS_Store
-Thumbs.db
-.vscode/
-.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
 
-# Accidental artifacts
-node
+# Environment Variables
+.env
+.env*.local
+backend/.env

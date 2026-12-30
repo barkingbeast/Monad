@@ -1,129 +1,336 @@
--- SkillSwap Complete Schema
--- Run this in the Supabase SQL Editor: https://supabase.com/dashboard/project/oqciljymfcgmvemilyxl/sql
+-- ====================================================================
+-- MONAD OFFLINE PAY - SUPABASE DATABASE SCHEMA
+-- ====================================================================
+-- Run this script in the Supabase SQL Editor (Dashboard > SQL Editor)
+-- to create all required tables, atomic RPC stored procedures, and seed data.
 
-create table if not exists users (
-  id bigint generated always as identity primary key,
-  name text not null,
-  email text not null unique,
-  password text not null default '',
-  email_verified boolean not null default false,
-  verify_code text not null default '',
-  created_at timestamptz not null default now()
+-- 1. Enable pgcrypto for UUIDs & random bytes
+CREATE EXTENSION IF NOT EXISTS "pgcrypto";
+
+-- 2. Drop existing tables if re-running
+DROP TABLE IF EXISTS transactions CASCADE;
+DROP TABLE IF EXISTS users CASCADE;
+
+-- 3. Users Table (Stores user accounts, Monad wallet keys, and balances)
+CREATE TABLE users (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  username TEXT UNIQUE NOT NULL,
+  password TEXT NOT NULL,
+  address TEXT UNIQUE NOT NULL,
+  private_key TEXT NOT NULL,
+  balance NUMERIC(18, 4) NOT NULL DEFAULT 0,
+  locked NUMERIC(18, 4) NOT NULL DEFAULT 0,
+  locked_at TIMESTAMPTZ DEFAULT NULL, -- Timestamp when funds were locked (for expiry-based auto-refund)
+  role TEXT NOT NULL DEFAULT 'user', -- 'user' | 'merchant' | 'admin'
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
-create table if not exists app_state (
-  id int primary key,
-  current_user_email text not null default 'Not set',
-  updated_at timestamptz not null default now()
+-- 4. Transactions Table (Records on-chain settled voucher proofs)
+CREATE TABLE transactions (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  merchant_address TEXT NOT NULL,
+  payer_address TEXT NOT NULL,
+  amount NUMERIC(18, 4) NOT NULL,
+  nonce TEXT UNIQUE NOT NULL,
+  signature TEXT NOT NULL,
+  tx_hash TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
-insert into app_state (id, current_user_email)
-values (1, 'Not set')
-on conflict (id) do nothing;
+-- Create fast lookup indexes
+CREATE INDEX idx_users_username ON users(username);
+CREATE INDEX idx_users_address ON users(LOWER(address));
+CREATE INDEX idx_transactions_merchant ON transactions(LOWER(merchant_address));
+CREATE INDEX idx_transactions_nonce ON transactions(nonce);
 
-create table if not exists user_profiles (
-  email text primary key references users(email) on delete cascade,
-  name text not null default 'Student',
-  institute text not null default 'Not set',
-  year text not null default 'Not set',
-  favorite_topics text[] not null default '{}',
-  updated_at timestamptz not null default now()
-);
+-- ====================================================================
+-- ATOMIC STORED PROCEDURES (RPCs)
+-- ====================================================================
 
-create table if not exists skill_posts (
-  id bigint generated always as identity primary key,
-  full_name text not null,
-  email_address text not null,
-  skill_title text not null,
-  post_type text not null,
-  mode text not null,
-  topics text[] not null default '{}',
-  category text not null,
-  status text not null default 'Active',
-  delivery_type text not null default 'none',
-  resource_url text not null default '',
-  meet_link text not null default '',
-  meet_date text not null default '',
-  meet_time text not null default '',
-  created_at timestamptz not null default now()
-);
+-- Procedure: Lock funds into offline vault
+CREATE OR REPLACE FUNCTION lock_allowance(p_address TEXT, p_amount NUMERIC)
+RETURNS JSONB AS $$
+DECLARE
+  v_current_bal NUMERIC;
+  v_new_bal NUMERIC;
+  v_new_locked NUMERIC;
+  v_locked_at TIMESTAMPTZ;
+BEGIN
+  SELECT balance INTO v_current_bal 
+  FROM users 
+  WHERE LOWER(address) = LOWER(p_address)
+  FOR UPDATE;
 
-create table if not exists session_requests (
-  id bigint generated always as identity primary key,
-  skill_post_id bigint not null references skill_posts(id) on delete cascade,
-  requester_email text not null,
-  status text not null default 'pending',
-  created_at timestamptz not null default now(),
-  unique(skill_post_id, requester_email)
-);
+  IF NOT FOUND THEN
+    RETURN jsonb_build_object('success', false, 'error', 'Wallet not found');
+  END IF;
 
-create table if not exists joined_sessions (
-  id bigint generated always as identity primary key,
-  session_title text not null,
-  mode text not null default 'Offline',
-  stream_url text not null default '',
-  user_email text not null default '',
-  created_at timestamptz not null default now()
-);
+  IF v_current_bal < p_amount THEN
+    RETURN jsonb_build_object('success', false, 'error', 'Insufficient on-chain balance to lock');
+  END IF;
 
-create table if not exists messages (
-  id bigint generated always as identity primary key,
-  from_email text not null,
-  to_email text not null,
-  content text not null,
-  skill_post_id bigint references skill_posts(id) on delete set null,
-  created_at timestamptz not null default now()
-);
+  UPDATE users 
+  SET balance = balance - p_amount,
+      locked = locked + p_amount,
+      locked_at = COALESCE(locked_at, now())
+  WHERE LOWER(address) = LOWER(p_address)
+  RETURNING balance, locked, locked_at INTO v_new_bal, v_new_locked, v_locked_at;
 
-create table if not exists notifications (
-  id bigint generated always as identity primary key,
-  user_email text not null,
-  content text not null,
-  type text not null default 'general',
-  is_read boolean not null default false,
-  created_at timestamptz not null default now()
-);
+  RETURN jsonb_build_object(
+    'success', true, 
+    'balance', v_new_bal, 
+    'locked', v_new_locked,
+    'lockedAt', v_locked_at
+  );
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
 
-create table if not exists social_posts (
-  id bigint generated always as identity primary key,
-  social_name text not null,
-  completed_course text not null,
-  social_caption text not null default '',
-  photo_url text not null default '',
-  likes int not null default 0,
-  celebrates int not null default 0,
-  created_at timestamptz not null default now()
-);
+-- Procedure: Unlock / refund offline allowance (expiry-aware)
+-- If lock expired (>1 hour), refunds ALL remaining locked funds including
+-- unsettled voucher amounts the merchant never claimed.
+-- If NOT expired, preserves locked_at whenever unsettled funds remain in escrow
+-- so those funds will still auto-refund once the 1-hour expiry passes.
+CREATE OR REPLACE FUNCTION unlock_allowance(p_address TEXT, p_remaining NUMERIC)
+RETURNS JSONB AS $$
+DECLARE
+  v_locked NUMERIC;
+  v_locked_at TIMESTAMPTZ;
+  v_is_expired BOOLEAN;
+  v_safe_remaining NUMERIC;
+  v_refund NUMERIC;
+  v_auto_refunded NUMERIC;
+  v_new_locked NUMERIC;
+  v_new_locked_at TIMESTAMPTZ;
+  v_new_bal NUMERIC;
+BEGIN
+  SELECT locked, locked_at INTO v_locked, v_locked_at
+  FROM users
+  WHERE LOWER(address) = LOWER(p_address)
+  FOR UPDATE;
 
-create table if not exists social_reactions (
-  id bigint generated always as identity primary key,
-  post_id bigint not null references social_posts(id) on delete cascade,
-  user_email text not null,
-  kind text not null check (kind in ('likes', 'celebrates')),
-  created_at timestamptz not null default now(),
-  unique(post_id, user_email, kind)
-);
+  IF NOT FOUND THEN
+    RETURN jsonb_build_object('success', false, 'error', 'Wallet not found');
+  END IF;
 
-create table if not exists market_defaults (
-  id bigint generated always as identity primary key,
-  skill_title text not null,
-  post_type text not null,
-  full_name text not null,
-  mode text not null,
-  category text not null,
-  created_at timestamptz not null default now()
-);
+  v_safe_remaining := GREATEST(0, COALESCE(p_remaining, 0));
+  v_is_expired := (v_locked_at IS NOT NULL AND v_locked_at < (now() - INTERVAL '1 hour'));
 
--- ============================================================
--- IF YOUR TABLES ALREADY EXIST, run ONLY these ALTER statements
--- to add any missing columns:
--- ============================================================
+  -- If lock expired (older than 1 hour), refund ALL remaining locked funds
+  IF v_is_expired THEN
+    v_refund := v_locked;
+    v_auto_refunded := GREATEST(0, v_locked - v_safe_remaining);
+  ELSE
+    -- Lock still valid: only refund what client says is remaining
+    v_refund := LEAST(v_safe_remaining, v_locked);
+    v_auto_refunded := 0;
+  END IF;
 
-ALTER TABLE skill_posts ADD COLUMN IF NOT EXISTS delivery_type text NOT NULL DEFAULT 'none';
-ALTER TABLE skill_posts ADD COLUMN IF NOT EXISTS resource_url text NOT NULL DEFAULT '';
-ALTER TABLE skill_posts ADD COLUMN IF NOT EXISTS meet_link text NOT NULL DEFAULT '';
-ALTER TABLE skill_posts ADD COLUMN IF NOT EXISTS meet_date text NOT NULL DEFAULT '';
-ALTER TABLE skill_posts ADD COLUMN IF NOT EXISTS meet_time text NOT NULL DEFAULT '';
-ALTER TABLE users ADD COLUMN IF NOT EXISTS email_verified boolean NOT NULL DEFAULT false;
-ALTER TABLE users ADD COLUMN IF NOT EXISTS verify_code text NOT NULL DEFAULT '';
-ALTER TABLE joined_sessions ADD COLUMN IF NOT EXISTS user_email text NOT NULL DEFAULT '';
+  v_new_locked := v_locked - v_refund;
+
+  UPDATE users
+  SET balance = balance + v_refund,
+      locked = v_new_locked,
+      locked_at = CASE WHEN v_new_locked > 0 THEN locked_at ELSE NULL END
+  WHERE LOWER(address) = LOWER(p_address)
+  RETURNING balance, locked, locked_at INTO v_new_bal, v_new_locked, v_new_locked_at;
+
+  RETURN jsonb_build_object(
+    'success', true,
+    'balance', v_new_bal,
+    'locked', v_new_locked,
+    'lockedAt', v_new_locked_at,
+    'refunded', v_refund,
+    'autoRefunded', v_auto_refunded,
+    'expired', v_is_expired
+  );
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+
+-- Procedure: Settle batch of cryptographic vouchers atomically
+CREATE OR REPLACE FUNCTION settle_voucher_batch(p_merchant TEXT, p_vouchers JSONB)
+RETURNS JSONB AS $$
+DECLARE
+  v_voucher JSONB;
+  v_payer TEXT;
+  v_amount NUMERIC;
+  v_nonce TEXT;
+  v_sig TEXT;
+  v_expiry_text TEXT;
+  v_expiry TIMESTAMPTZ;
+  v_payer_locked NUMERIC;
+  v_payer_locked_at TIMESTAMPTZ;
+  v_total NUMERIC := 0;
+  v_settled_count INTEGER := 0;
+  v_skipped_count INTEGER := 0;
+  v_hash TEXT := '0x' || encode(gen_random_bytes(32), 'hex');
+BEGIN
+  FOR v_voucher IN SELECT * FROM jsonb_array_elements(p_vouchers)
+  LOOP
+    v_payer := v_voucher->>'payerAddress';
+    v_amount := (v_voucher->>'amount')::NUMERIC;
+    v_nonce := v_voucher->>'nonce';
+    v_sig := v_voucher->>'signature';
+    v_expiry_text := v_voucher->>'expiry';
+
+    IF v_amount IS NULL OR v_amount <= 0 OR v_nonce IS NULL OR v_payer IS NULL THEN
+      v_skipped_count := v_skipped_count + 1;
+      CONTINUE;
+    END IF;
+
+    -- Prevent double-spending replay attack
+    IF EXISTS (SELECT 1 FROM transactions WHERE nonce = v_nonce) THEN
+      v_skipped_count := v_skipped_count + 1;
+      CONTINUE;
+    END IF;
+
+    -- Reject expired vouchers
+    IF v_expiry_text IS NOT NULL AND v_expiry_text <> '' THEN
+      BEGIN
+        v_expiry := v_expiry_text::TIMESTAMPTZ;
+        IF v_expiry < now() THEN
+          v_skipped_count := v_skipped_count + 1;
+          CONTINUE;
+        END IF;
+      EXCEPTION WHEN invalid_datetime_format OR invalid_text_representation OR datetime_field_overflow THEN
+        v_skipped_count := v_skipped_count + 1;
+        CONTINUE;
+      END;
+    END IF;
+
+    -- Lock payer row and verify locked allowance is still valid and sufficient
+    SELECT locked, locked_at INTO v_payer_locked, v_payer_locked_at
+    FROM users
+    WHERE LOWER(address) = LOWER(v_payer)
+    FOR UPDATE;
+
+    IF NOT FOUND
+       OR v_payer_locked < v_amount
+       OR (v_payer_locked_at IS NOT NULL AND v_payer_locked_at < (now() - INTERVAL '1 hour'))
+    THEN
+      v_skipped_count := v_skipped_count + 1;
+      CONTINUE;
+    END IF;
+
+    -- Deduct from payer's locked allowance (clear locked_at when fully settled)
+    UPDATE users 
+    SET locked = locked - v_amount,
+        locked_at = CASE WHEN (locked - v_amount) > 0 THEN locked_at ELSE NULL END
+    WHERE LOWER(address) = LOWER(v_payer);
+
+    -- Record transaction proof
+    INSERT INTO transactions(merchant_address, payer_address, amount, nonce, signature, tx_hash)
+    VALUES (p_merchant, v_payer, v_amount, v_nonce, v_sig, v_hash);
+
+    v_total := v_total + v_amount;
+    v_settled_count := v_settled_count + 1;
+  END LOOP;
+
+  -- Credit settled revenue to merchant
+  IF v_total > 0 THEN
+    UPDATE users 
+    SET balance = balance + v_total 
+    WHERE LOWER(address) = LOWER(p_merchant);
+  END IF;
+
+  RETURN jsonb_build_object(
+    'success', true, 
+    'txHash', CASE WHEN v_settled_count > 0 THEN v_hash ELSE NULL END, 
+    'totalSettled', v_total,
+    'settledCount', v_settled_count,
+    'skippedCount', v_skipped_count,
+    'message', CASE
+      WHEN v_settled_count = 0 THEN 'No valid vouchers settled (expired, already settled, or refunded)'
+      WHEN v_skipped_count > 0 THEN 'Partial batch settled; some vouchers were expired, duplicate, or refunded'
+      ELSE 'Batch settled successfully on Monad'
+    END
+  );
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+
+-- ====================================================================
+-- EXPIRY-BASED AUTO-REFUND SWEEP (pg_cron)
+-- ====================================================================
+
+-- Sweep function: auto-refund ALL users whose locks have expired (>1 hour)
+-- Runs on a cron schedule for cases where payer never reconnects
+CREATE OR REPLACE FUNCTION sweep_expired_locks()
+RETURNS JSONB AS $$
+DECLARE
+  v_count INTEGER := 0;
+  v_total_refunded NUMERIC := 0;
+  r RECORD;
+BEGIN
+  FOR r IN 
+    SELECT id, locked 
+    FROM users 
+    WHERE locked > 0 
+      AND locked_at IS NOT NULL 
+      AND locked_at < (now() - INTERVAL '1 hour')
+    FOR UPDATE
+  LOOP
+    UPDATE users 
+    SET balance = balance + r.locked,
+        locked = 0,
+        locked_at = NULL
+    WHERE id = r.id;
+    
+    v_total_refunded := v_total_refunded + r.locked;
+    v_count := v_count + 1;
+  END LOOP;
+
+  RETURN jsonb_build_object(
+    'success', true,
+    'usersRefunded', v_count,
+    'totalRefunded', v_total_refunded
+  );
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+
+-- Enable pg_cron and schedule sweep every 10 minutes
+CREATE EXTENSION IF NOT EXISTS pg_cron;
+SELECT cron.schedule('sweep-expired-locks', '*/10 * * * *', $$SELECT sweep_expired_locks()$$);
+
+-- ====================================================================
+-- ROW LEVEL SECURITY (RLS) POLICIES
+-- ====================================================================
+ALTER TABLE users ENABLE ROW LEVEL SECURITY;
+ALTER TABLE transactions ENABLE ROW LEVEL SECURITY;
+
+-- Allow anonymous access for demo / hackathon operations
+CREATE POLICY "Public full access to users" ON users FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "Public full access to transactions" ON transactions FOR ALL USING (true) WITH CHECK (true);
+
+-- ====================================================================
+-- SEED INITIAL DATA (Demo accounts and Admin)
+-- ====================================================================
+INSERT INTO users (username, password, address, private_key, balance, locked, role)
+VALUES 
+  (
+    'admin', 
+    'password', 
+    '0x000000000000000000000000000000000000Admin', 
+    '0x0000000000000000000000000000000000000000000000000000000000000001', 
+    999999.00, 
+    0.00, 
+    'admin'
+  ),
+  (
+    'demo_payer', 
+    'password123', 
+    '0x70997970C51812dc3A010C7d01b50e0d17dc79C8', 
+    '0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d', 
+    250.00, 
+    0.00, 
+    'user'
+  ),
+  (
+    'demo_merchant', 
+    'password123', 
+    '0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC', 
+    '0x5de4111afa1a4b94908f83103eb1f1706367c2e68ca870fc3fb9a804cdab365a', 
+    0.00, 
+    0.00, 
+    'merchant'
+  )
+ON CONFLICT (username) DO NOTHING;
+

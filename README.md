@@ -1,38 +1,35 @@
-# SkillSwap Web Project
+# Monad Offline Pay
 
-This repository contains the SkillSwap full-stack web project.
+A zero-connectivity offline payment solution built for the Monad Metropolis hackathon. It enables users to make secure cryptocurrency payments even when completely disconnected from the internet.
+
+## Architecture
+
+1. **Smart Contract (`contracts/MonadOfflinePay.sol`)**: Handles locking an allowance on-chain.
+2. **Payer Device (Frontend)**: Generates signed vouchers (using Ethers.js) when offline.
+3. **Merchant Device (Frontend)**: Verifies signatures offline and batches them.
+4. **Backend (`backend/server.js`)**: Receives settled batches when the merchant is online and submits them to the Monad network.
 
 ## Setup
 
-1. Install dependencies:
+### 1. Backend
 
-   npm install
-
-2. Copy environment template and add your keys:
-
-   copy .env.example .env
-
-3. Start server:
-
-   npm start
-
-Server default port is `5500`.
-
-## Git Upload Steps
-
-Run these commands in this folder (`web dev`):
+Navigate to the `backend` folder and start the server:
 
 ```bash
-git init
-git add .
-git commit -m "Initial project upload"
-git branch -M main
-git remote add origin <YOUR_GIT_REPO_URL>
-git push -u origin main
+cd backend
+npm install
+node server.js
 ```
 
-## Notes
+### 2. Frontend
 
-- `.env` is ignored for safety.
-- Files inside `uploads/` are ignored and not pushed to Git.
-- Share `.env.example` with teammates instead of `.env`.
+In the root folder, run the Vite dev server:
+
+```bash
+npm install
+npm run dev
+```
+
+### 3. Smart Contract
+
+To deploy for real use, deploy `contracts/MonadOfflinePay.sol` to the Monad network and update `CONTRACT_ADDRESS` in `backend/.env` and `src/App.jsx`.
